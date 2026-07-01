@@ -28,6 +28,7 @@ case "$TESTCASE" in
         "rebind-port") RET=0;;
         "rebind-address") RET=0;;
         "connectionmigration") RET=0;;
+        "post-quantum") RET=0;;
         *) echo "Unsupported test case: $TESTCASE"; exit 127 ;;
 esac
 
@@ -57,6 +58,9 @@ if [ "$ROLE" == "client" ]; then
     fi
     if [ "$TESTCASE" == "v2" ]; then
         TEST_PARAMS="$TEST_PARAMS -U 6b3343cf";
+    fi
+    if [ "$TESTCASE" == "post-quantum" ]; then
+        TEST_PARAMS="$TEST_PARAMS -Q";
     fi
 
     echo "Starting picoquic client ..."
