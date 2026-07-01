@@ -4,8 +4,8 @@ export CXX=g++
 export CC=gcc
 
 cd ..
-git clone https://github.com/private-octopus/picoquic
-cd picoquic
+git clone -b testing https://github.com/resowifix/picoquic_flexicast.git
+cd picoquic_flexicast
 cmake .
 make
 cd ..

@@ -28,6 +28,8 @@ case "$TESTCASE" in
         "rebind-port") RET=0;;
         "rebind-address") RET=0;;
         "connectionmigration") RET=0;;
+        "flexicast-handshake") RET=0;;
+        "flexicast-double-handshake") RET=0;;
         *) echo "Unsupported test case: $TESTCASE"; exit 127 ;;
 esac
 
@@ -85,15 +87,15 @@ if [ "$ROLE" == "client" ]; then
             echo "File1: $FILE1"
             echo "File2: $FILE2"
             rm *.bin
-            echo "/picoquic/picoquicdemo $TEST_PARAMS $SERVER 443 $FILE1"
-            /picoquic/picoquicdemo $TEST_PARAMS $SERVER 443 $FILE1
+            echo "/picoquic_flexicast/picoquicdemo $TEST_PARAMS $SERVER 443 $FILE1"
+            /picoquic_flexicast/picoquicdemo $TEST_PARAMS $SERVER 443 $FILE1
             if [ $? != 0 ]; then
                 RET=1
                 echo "First call to picoquicdemo failed"
             else
                 mv $LOGFILE $L1
-                echo "/picoquic/picoquicdemo $TEST_PARAMS $SERVER 443 $FILE2"
-                /picoquic/picoquicdemo $TEST_PARAMS $SERVER 443 $FILE2
+                echo "/picoquic_flexicast/picoquicdemo $TEST_PARAMS $SERVER 443 $FILE2"
+                /picoquic_flexicast/picoquicdemo $TEST_PARAMS $SERVER 443 $FILE2
                 if [ $? != 0 ]; then
                     RET=1
                     echo "Second call to picoquicdemo failed"
@@ -104,8 +106,8 @@ if [ "$ROLE" == "client" ]; then
             for CREQ in $REQUESTS; do
                 CFILE=`echo $CREQ | cut -f4 -d'/'`
                 CFILEX="/$CFILE"
-                echo "/picoquic/picoquicdemo $TEST_PARAMS $SERVER 443 $CFILEX"
-                /picoquic/picoquicdemo $TEST_PARAMS $SERVER 443 $CFILEX
+                echo "/picoquic_flexicast/picoquicdemo $TEST_PARAMS $SERVER 443 $CFILEX"
+                /picoquic_flexicast/picoquicdemo $TEST_PARAMS $SERVER 443 $CFILEX
                 if [ $? != 0 ]; then
                     RET=1
                     echo "Call to picoquicdemo failed"
@@ -114,11 +116,29 @@ if [ "$ROLE" == "client" ]; then
                 echo "mv $LOGFILE  $MCLOG"
                 mv $LOGFILE $MCLOG
             done
+        elif [ "$TESTCASE" == "flexicast-handshake" ]; then
+            for CREQ in $REQUESTS; do
+                CFILE=`echo $CREQ | cut -f4 -d'/'`
+                CFILEX="/$CFILE"
+                echo "/picoquic_flexicast/picoquic_fc $SERVER 443 $CFILE 1"
+                echo $(/picoquic_flexicast/picoquic_fc 193.167.100.100 443 $CFILE 1) &> $LOGFILE
+                if [ $? != 0 ]; then
+                    RET=1
+                    echo "Call to picoquic_fc failed"
+                fi
+            done
+        elif [ "$TESTCASE" == "flexicast-double-handshake" ]; then
+            for CREQ in $REQUESTS; do
+                CFILE=`echo $CREQ | cut -f4 -d'/'`
+                CFILEX="/$CFILE"
+                echo "/picoquic_flexicast/picoquic_fc $SERVER 443 $CFILE 1"
+                echo $(/picoquic_flexicast/picoquic_fc 193.167.100.100 443 $CFILE 1) &> $LOGFILE
+            done
         else
             if [ "$TESTCASE" == "retry" ]; then
                 rm *.bin
             fi
-            /picoquic/picoquicdemo $TEST_PARAMS $SERVER 443 $FILELIST
+            /picoquic_flexicast/picoquicdemo $TEST_PARAMS $SERVER 443 $FILELIST
             if [ $? != 0 ]; then
                 RET=1
                 echo "Call to picoquicdemo failed"
@@ -146,7 +166,7 @@ elif [ "$ROLE" == "server" ]; then
     TEST_PARAMS="$TEST_PARAMS -V -0 -d 180000 -G c4"
     echo "Starting picoquic server ..."
     echo "TEST_PARAMS: $TEST_PARAMS"
-    picoquic/picoquicdemo $TEST_PARAMS
+    picoquic_flexicast/picoquicdemo $TEST_PARAMS
     if [ $? != 0 ]; then
         RET=1
         echo "Could not start picoquicdemo"
